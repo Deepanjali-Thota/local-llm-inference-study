@@ -29,6 +29,7 @@ Running open-source LLMs locally on a CPU-only laptop with Ollama: measuring spe
 - **Cold start:** ~12x slower than warm (4.2s vs 0.36s TTFT).
 - **Windows `localhost` bug:** IPv6 fallback added ~2s to every request; `127.0.0.1` fixed it.
 - **Prompt rules are whack-a-mole:** adding 7 tie-break rules fixed 5 targeted errors but caused 4 new ones (small models over-applied rules on surface words), for no net accuracy gain on a fresh 45-ticket set.
+- **Batching on CPU:** default Ollama served one request at a time (~17 tickets/min, latency grows linearly with users); `OLLAMA_NUM_PARALLEL=4` raised throughput 45% to 24 tickets/min on the same laptop.
 
 ## Project phases
 
