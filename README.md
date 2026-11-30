@@ -28,6 +28,7 @@ Running open-source LLMs locally on a CPU-only laptop with Ollama: measuring spe
 - **Quantization:** Q8 was 1.6–1.8x slower than Q4 with identical classifications, on both llama3.2:3b and phi4-mini.
 - **Cold start:** ~12x slower than warm (4.2s vs 0.36s TTFT).
 - **Windows `localhost` bug:** IPv6 fallback added ~2s to every request; `127.0.0.1` fixed it.
+- **Prompt rules are whack-a-mole:** adding 7 tie-break rules fixed 5 targeted errors but caused 4 new ones (small models over-applied rules on surface words), for no net accuracy gain on a fresh 45-ticket set.
 
 ## Project phases
 
