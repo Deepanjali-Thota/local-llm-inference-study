@@ -5,6 +5,8 @@ import requests
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ValidationError, field_validator
 
+import os
+
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 MODEL = "llama3.2:3b"
 NS = 1_000_000_000
@@ -66,7 +68,22 @@ def call_ollama(payload):
         raise HTTPException(status_code=504, detail="Model took too long to respond")
 
 
+PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "2")
+
+TIE_BREAK_RULES = """
+Tie-break rules:
+1. Choose by the customer's main need, not by words that appear in the ticket.
+2. Permissions or access problems -> account, even if they look like a bug.
+3. Changing plan, seats or users (upgrade, downgrade, limits tied to a plan) -> billing.
+4. A payment or checkout page that errors or freezes -> technical.
+5. Paid but the purchased feature isn't active -> billing.
+6. Requests for new features or integrations -> other.
+7. If rules conflict, a broken payment/checkout page (rule 4) beats a plan change (rule 3).
+"""
+
+
 def build_prompt(ticket):
+    rules = TIE_BREAK_RULES if PROMPT_VERSION == "2" else ""
     return f"""Classify this support ticket.
 
 category:
@@ -74,7 +91,7 @@ category:
 - technical: bugs, errors, crashes, slowness, something not working as expected
 - account: login, password, profile, permissions, security, deleting or changing an account
 - other: feature requests, feedback, company questions, legal, partnerships, anything else
-
+{rules}
 priority: low, medium, or high.
 summary: at most {MAX_SUMMARY_WORDS} words, no device names or version numbers.
 
